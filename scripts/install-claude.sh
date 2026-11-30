@@ -40,3 +40,40 @@ else
 	claude plugin install mattpocock-skills@claude-plugins-official --yes ||
 		warn "Could not install the mattpocock-skills plugin"
 fi
+
+step "Installing my own skills plugin (muhammad-skills)"
+
+# From my private muhammadk1607/skills repo, cloned over SSH (the ssh step
+# registers the key with GitHub). Installed for both Claude Code accounts:
+# the default one and `claude-work` (see .bashrc).
+SKILLS_MARKETPLACE_URL="git@github.com:muhammadk1607/skills.git"
+CLAUDE_CONFIG_DIRS=("" "$HOME/.claude-work")
+
+if ! have claude; then
+	warn "claude is not on PATH; skipping the muhammad-skills plugin"
+else
+	for config_dir in "${CLAUDE_CONFIG_DIRS[@]}"; do
+		account="${config_dir:+claude-work}"
+		account="${account:-claude}"
+		if [ -n "$config_dir" ]; then
+			mkdir -p "$config_dir"
+			cl() { CLAUDE_CONFIG_DIR="$config_dir" claude "$@"; }
+		else
+			cl() { claude "$@"; }
+		fi
+
+		if ! cl plugin marketplace list --json 2>/dev/null | grep -q '"muhammad-skills"'; then
+			if ! cl plugin marketplace add "$SKILLS_MARKETPLACE_URL"; then
+				warn "Could not add the muhammad-skills marketplace for $account"
+				continue
+			fi
+		fi
+
+		if cl plugin list --json 2>/dev/null | grep -q '"muhammad-skills@'; then
+			skip "muhammad-skills plugin ($account)"
+		else
+			cl plugin install muhammad-skills@muhammad-skills --yes ||
+				warn "Could not install the muhammad-skills plugin for $account"
+		fi
+	done
+fi
