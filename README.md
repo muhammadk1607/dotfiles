@@ -32,7 +32,7 @@ Every step is idempotent, so re-run `./install.sh` any time to pick up changes.
 | `docker`      | Docker CE with the buildx and compose plugins                                  |
 | `portainer`   | Portainer, a web UI for Docker, at https://localhost:9443                      |
 | `vscode`      | VS Code and every extension in `lists/vscode-extensions.txt`                   |
-| `claude`      | Claude Code CLI, Claude Desktop, and the mattpocock-skills plugin              |
+| `claude`      | Claude Code CLI, Claude Desktop, the mattpocock-skills plugin, and my muhammad-skills plugin (both accounts) |
 | `whatsapp`    | WhatsApp MCP server for both Claude Code accounts (see [WhatsApp MCP](#whatsapp-mcp)) |
 | `antigravity` | Antigravity IDE, with mattpocock's skills mirrored in as Antigravity skills    |
 | `flatpak`     | COSMIC applets and GUI apps, from Flathub and Pop's `cosmic` remote            |
