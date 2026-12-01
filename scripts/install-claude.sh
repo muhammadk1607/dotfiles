@@ -19,7 +19,9 @@ export PATH="$HOME/.local/bin:$PATH"
 
 step "Setting up Claude Desktop"
 
-if have claude-desktop; then
+if is_wsl; then
+	info "WSL: Claude Desktop is installed on the Windows side"
+elif have claude-desktop; then
 	skip "claude-desktop"
 else
 	add_apt_repo "claude-desktop" \

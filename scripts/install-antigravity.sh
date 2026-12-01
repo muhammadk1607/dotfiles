@@ -18,7 +18,9 @@ skills_repo="$HOME/.cache/mattpocock-skills"
 install_apps() {
 	step "Setting up Antigravity"
 
-	if have antigravity; then
+	if is_wsl; then
+		info "WSL: the Antigravity IDE is installed on the Windows side"
+	elif have antigravity; then
 		skip "antigravity"
 	else
 		add_apt_repo "antigravity" \

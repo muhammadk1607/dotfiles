@@ -20,3 +20,22 @@ jobs:
         run: |
           shellcheck --version
           git ls-files '*.sh' dot/.bashrc | xargs shellcheck
+
+  powershell:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: PSScriptAnalyzer
+        shell: pwsh
+        run: |
+          Install-Module PSScriptAnalyzer -Force -Scope CurrentUser
+          $results = Invoke-ScriptAnalyzer -Path . -Recurse -Settings ./PSScriptAnalyzerSettings.psd1
+          $results | Format-Table -AutoSize -Wrap
+          if ($results) { exit 1 }
+
+      - name: install.ps1 lists its steps
+        # Parses install.ps1 and windows/lib/common.ps1, and checks the step
+        # table, without needing admin rights or changing the runner.
+        shell: pwsh
+        run: ./install.ps1 -List

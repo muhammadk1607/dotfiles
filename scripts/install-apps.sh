@@ -8,6 +8,16 @@ source "$(dirname "${BASH_SOURCE[0]}")/../lib/common.sh"
 
 step "Installing standalone applications"
 
+# Inside WSL, Windows installs the desktop apps (install.ps1's apps step), so
+# only the command-line tools are installed here: fastfetch and onefetch from
+# GitHub, then Bun and Deno at the end of this script.
+if is_wsl; then
+	info "WSL: desktop apps come from the Windows side; installing CLI tools only"
+	"$DOTFILES_ROOT/scripts/install-github-debs.sh" ||
+		warn "Some GitHub release .debs failed to install"
+fi
+
+if ! is_wsl; then
 ## Slack — only versioned .deb downloads, but the package adds Slack's own apt
 ## source, so apt updates it from then on.
 if have slack; then
@@ -110,6 +120,7 @@ else
 	install_portable_app "crmne/zapfast" "zapfast" || warn "ZapFast install failed"
 fi
 install_dracula_theme "zapfast"
+fi # ! is_wsl
 
 ## Bun and Deno both append PATH lines to ~/.bashrc. That file is a symlink into
 ## this repo, and section 04 of .bashrc already puts both on PATH, so an append

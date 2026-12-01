@@ -8,6 +8,9 @@
 [core]
   editor = code -w
   excludesfile = ~/.gitignore
+  # Keep files exactly as committed. Git for Windows would otherwise convert
+  # to CRLF; .gitattributes in each repo is the place to ask for that.
+  autocrlf = false
 [commit]
   template = ~/.gitmessage
   gpgsign = true

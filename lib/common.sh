@@ -185,3 +185,10 @@ read_list() {
 is_cosmic() {
 	[[ "${XDG_CURRENT_DESKTOP:-}" == *COSMIC* ]]
 }
+
+# is_wsl — are we the Linux inside WSL on a Windows machine? There the Windows
+# side owns the desktop (apps, fonts, wallpapers, settings), so desktop steps
+# are skipped or trimmed. See install.ps1.
+is_wsl() {
+	grep -qi microsoft /proc/sys/kernel/osrelease 2>/dev/null
+}

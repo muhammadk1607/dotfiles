@@ -117,6 +117,18 @@ alias pbcopy="wl-copy"
 alias pbpaste="wl-paste"
 alias copy="wl-copy <"
 
+# Inside WSL there is no Wayland session: use the Windows clipboard and open
+# things with whatever Windows associates them with.
+if grep -qi microsoft /proc/sys/kernel/osrelease 2>/dev/null; then
+	IS_WSL=true
+	alias pbcopy="clip.exe"
+	alias pbpaste="powershell.exe -NoProfile -Command Get-Clipboard | tr -d '\r'"
+	alias copy="clip.exe <"
+	alias open="explorer.exe"
+else
+	IS_WSL=false
+fi
+
 alias dc="docker compose"
 
 # Antigravity CLI ships as `agy`; the `antigravity` name belongs to the IDE.
@@ -323,6 +335,13 @@ path_prepend "$ANDROID_HOME/emulator"
 path_prepend "$ANDROID_HOME/platform-tools"
 path_prepend "$ANDROID_HOME/cmdline-tools/latest/bin"
 export PATH
+
+# In WSL the Android emulator runs on Windows, so adb here talks to the adb
+# server Windows starts. Mirrored networking (install.ps1's wsl step) makes
+# Windows' localhost reachable as WSL's own.
+if [ "$IS_WSL" = true ]; then
+	export ADB_SERVER_SOCKET=tcp:127.0.0.1:5037
+fi
 
 # Flutter's web target needs a Chromium-family browser; set it only if one is
 # actually installed rather than hardcoding a path.

@@ -5,7 +5,11 @@ source "$(dirname "${BASH_SOURCE[0]}")/../lib/common.sh"
 
 step "Setting up VS Code"
 
-if have code; then
+if is_wsl; then
+	# `code` here is the Windows editor, reached through WSL's interop. The
+	# extensions below go into its WSL server instead.
+	info "WSL: VS Code itself is installed on the Windows side"
+elif have code; then
 	skip "code"
 else
 	add_apt_repo "vscode" \
