@@ -16,7 +16,7 @@ if is_wsl; then
 	# Code has opened a WSL folder; its own CLI installs into it.
 	server="$(compgen -G "$HOME/.vscode-server/bin/*/bin/code-server" | while read -r f; do
 		printf '%s\t%s\n' "$(stat -c %Y "$f")" "$f"
-	done | sort -rn | head -1 | cut -f2)"
+	done | sort -rn | head -1 | cut -f2 || true)"
 	if [ -z "$server" ]; then
 		warn "VS Code hasn't connected to WSL yet. Run 'code .' here once, then: ./install.sh vscode"
 		exit 0

@@ -10,6 +10,10 @@
 # Development tools live in WSL. The commands below that use them (pnpm,
 # docker, agy, claude-work) run there, in the folder you are in.
 
+# Commands keep their .bashrc names (ssh-backup, git-open), not Verb-Noun ones.
+[Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseApprovedVerbs', '')]
+param()
+
 # The repo this file lives in. $PROFILE is a symlink into it; fall back to
 # ~/dotfiles if something replaced the link with a copy.
 $Dotfiles = Split-Path (Split-Path ((Get-Item $PSCommandPath).Target ?? $PSCommandPath))

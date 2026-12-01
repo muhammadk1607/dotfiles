@@ -65,6 +65,11 @@ if ($List) {
     exit 0
 }
 
+# Accept comma-separated lists too. A re-launched run (elevation, resume) gets
+# its arguments through `pwsh -File`, which passes "-Skip a,b" as one string.
+$Steps = @($Steps | ForEach-Object { $_ -split ',' } | Where-Object { $_ })
+$Skip = @($Skip | ForEach-Object { $_ -split ',' } | Where-Object { $_ })
+
 # Validate names up front so a typo fails immediately rather than 20 minutes in.
 $known = $AllSteps | ForEach-Object { $_.Name }
 foreach ($name in @($Steps) + @($Skip)) {

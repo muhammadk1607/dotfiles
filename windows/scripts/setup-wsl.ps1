@@ -100,7 +100,11 @@ $current = (wsl.exe -d $WslDistro -u root -- cat /etc/wsl.conf 2>$null) -join "`
 if ($current.Trim() -eq $wslConf.Trim()) {
     Write-Skip '/etc/wsl.conf'
 } else {
-    $wslConf | wsl.exe -d $WslDistro -u root -- tee /etc/wsl.conf | Out-Null
+    # Sent base64-encoded: piping text to wsl.exe would end lines with CRLF,
+    # and WSL would read the default user as "name\r".
+    $encoded = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($wslConf.Trim() + "`n"))
+    wsl.exe -d $WslDistro -u root -- bash -c 'echo "$1" | base64 -d > /etc/wsl.conf' bash $encoded
+    if ($LASTEXITCODE -ne 0) { Write-Err 'Could not write /etc/wsl.conf'; exit 1 }
     wsl.exe --terminate $WslDistro | Out-Null
     Write-Info '/etc/wsl.conf written; restarted the distro'
 }
