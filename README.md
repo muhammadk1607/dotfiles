@@ -1,6 +1,7 @@
 # .dotfiles
 
-Personal setup for **Pop!\_OS 24.04 LTS** running the **COSMIC** desktop.
+Personal setup for **Pop!\_OS 24.04 LTS** running the **COSMIC** desktop, and
+for **Windows 11**, with the same tools inside WSL (see [Windows 11](#windows-11)).
 
 ## Installation
 
@@ -49,11 +50,15 @@ Every step is idempotent, so re-run `./install.sh` any time to pick up changes.
 
 ```
 install.sh      Orchestrator — runs the steps above
+install.ps1     Windows orchestrator (see Windows 11 below)
+bootstrap.ps1   One-line start for a fresh Windows machine
 lib/            Shared shell helpers (logging, apt, releases)
 scripts/        One script per step, each runnable on its own
+windows/        The Windows helpers, step scripts and PowerShell profile
 lists/          Everything that gets installed, one item per line
 dot/            Files symlinked into ~
-config/         COSMIC settings, the ssh config template, systemd units
+config/         COSMIC settings, the ssh config template, systemd units,
+                and WSL and Windows Terminal settings (config/windows/)
 completions/    Hand-written bash completions
 templates/      Starting points for new scripts and machine-local config
 wallpapers/     Wallpapers
@@ -154,6 +159,75 @@ systemctl --user start whatsapp-bridge
 files. It stays outside this repo, and `.gitignore` blocks `*.db` and
 `whatsapp-bridge/store/` in case a copy ever lands here. The server is
 registered with `claude mcp add`; `~/.claude.json` is never copied in.
+
+## Windows 11
+
+On a fresh machine, open PowerShell and run:
+
+```powershell
+irm https://raw.githubusercontent.com/muhammadk1607/dotfiles/main/bootstrap.ps1 | iex
+```
+
+`bootstrap.ps1` lets your user run local scripts, installs Git and PowerShell 7
+with winget, clones this repo to `~\dotfiles`, and starts `install.ps1`. That
+asks for admin rights once, then works like `install.sh`:
+
+```powershell
+./install.ps1 -List             # show the available steps
+./install.ps1 vscode fonts      # run only these steps
+./install.ps1 -Skip android     # run everything except this one
+```
+
+Windows itself gets the desktop: apps, fonts, wallpapers and settings.
+Development happens in **Ubuntu 24.04 inside WSL**, which the `wsl` step sets
+up by running `./install.sh` there. `install.sh` notices it is in WSL and skips
+the desktop steps (`--list` marks them).
+
+| Step          | What it sets up                                                                |
+| ------------- | ------------------------------------------------------------------------------ |
+| `dotfiles`    | Developer Mode; links `.gitconfig`, `.gitignore`, `.gitmessage` and the PowerShell profile (`windows/profile.ps1`) |
+| `wsl`         | WSL, Ubuntu 24.04 with systemd, mirrored networking, then `./install.sh` inside it |
+| `ssh`         | Copies `~/.ssh` from WSL, where it is restored from Bitwarden                  |
+| `apps`        | Everything in `lists/winget-packages.txt`, plus RustDesk, Spotifast and ZapFast from GitHub |
+| `vscode`      | VS Code and every extension in `lists/vscode-extensions.txt`                   |
+| `claude`      | Claude Desktop. Claude Code, both plugins, both accounts and WhatsApp MCP are in WSL |
+| `antigravity` | The Antigravity IDE. The `agy` CLI and its skills are in WSL                   |
+| `android`     | Android SDK, emulator and NDK, scrcpy, Java, and the Windows Hypervisor Platform |
+| `fonts`       | Iosevka Slab and Term Slab, for your user                                      |
+| `terminal`    | Windows Terminal: Dracula, Iosevka Term Slab, Ubuntu as the default tab        |
+| `assets`      | Wallpapers into `Pictures\wallpapers`                                          |
+| `settings`    | Windows settings read from `config/cosmic/`: theme, accent, wallpaper, clock, keyboard, power |
+| `system`      | Firewall rules for ssh and the dev server ports, on Windows and for WSL        |
+
+**Restarts.** Turning on WSL needs a restart. `install.ps1` asks first, then a
+scheduled task (`dotfiles-resume`) carries on with the same arguments when you
+next sign in, and deletes itself.
+
+**What connects the two sides:**
+
+- **Two copies of the repo**, `~\dotfiles` on Windows and `~/dotfiles` in WSL,
+  on the same branch. `update` pulls both.
+- **SSH keys** are restored from Bitwarden in WSL, as on Linux. The `ssh` step
+  copies them to Windows (it never overwrites a key that differs; `-Force`
+  keeps the old one as `*.backup.<date>`). Run it again after `ssh-backup`
+  brings in a new key.
+- **Networking** is mirrored (`config/windows/wslconfig`): WSL shares Windows'
+  addresses, so your phone reaches Metro in WSL, and WSL reaches Windows'
+  services on `localhost`.
+- **Android**: the emulator runs on Windows. In WSL, `ADB_SERVER_SOCKET` points
+  `adb` (and Expo) at the Windows adb server.
+- **Docker** is Docker CE inside WSL, not Docker Desktop. Portainer is still at
+  https://localhost:9443.
+- **VS Code** runs on Windows. Its WSL server gets the extensions when you first
+  open a WSL folder (`code .` in WSL), then run `./install.sh vscode` there.
+- In PowerShell, `pn`, `pnx`, `dc`, `ag`, `claude-work` and `ssh-backup` run in
+  WSL, in the folder you are in.
+
+`update` in PowerShell runs `winget upgrade --all`, updates the GitHub apps,
+fonts and Android SDK, then runs `update` inside WSL.
+
+Machine-local PowerShell settings go in `~\.pwsh.profile.ps1`, which is copied,
+never linked or overwritten, like `~/.bash.profile`.
 
 ## Notes
 

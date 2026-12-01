@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 ############################################################################
-# Provisions a Pop!_OS 24.04 (COSMIC) machine from scratch.
+# Provisions a Pop!_OS 24.04 (COSMIC) machine from scratch, or the Ubuntu
+# 24.04 inside WSL on Windows (install.ps1 runs it there for you).
 #
 # Every step is idempotent, so this is safe to re-run to pick up changes.
 #
@@ -39,6 +40,19 @@ STEPS=(
 	"system:setup-system.sh"
 )
 
+# Steps that only make sense on a Linux desktop. Inside WSL, Windows owns these
+# (install.ps1 does the Windows version), so a WSL run skips them. Other steps
+# trim their desktop parts themselves (see is_wsl in lib/common.sh).
+WSL_SKIPPED_STEPS=(flatpak gdrive android fonts assets cosmic)
+
+skipped_in_wsl() {
+	local name="$1" entry
+	for entry in "${WSL_SKIPPED_STEPS[@]}"; do
+		[ "$entry" = "$name" ] && return 0
+	done
+	return 1
+}
+
 usage() {
 	cat <<-EOF
 	Usage: ./install.sh [--list] [--skip STEP]... [STEP...]
@@ -48,9 +62,13 @@ usage() {
 
 	Steps:
 	EOF
-	local entry
+	local entry note
 	for entry in "${STEPS[@]}"; do
-		printf '  %-12s %s\n' "${entry%%:*}" "scripts/${entry#*:}"
+		note=''
+		if is_wsl && skipped_in_wsl "${entry%%:*}"; then
+			note='  (skipped in WSL: Windows does this)'
+		fi
+		printf '  %-12s %s%s\n' "${entry%%:*}" "scripts/${entry#*:}" "$note"
 	done
 }
 
@@ -104,6 +122,10 @@ for entry in "${STEPS[@]}"; do
 	name="${entry%%:*}"
 	script="${entry#*:}"
 	wants "$name" || continue
+	if is_wsl && skipped_in_wsl "$name"; then
+		info "Skipping '$name' in WSL: the Windows side does this (install.ps1)"
+		continue
+	fi
 
 	if ! "$DOTFILES_ROOT/scripts/$script"; then
 		err "Step '$name' failed"

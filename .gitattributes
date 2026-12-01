@@ -1,0 +1,11 @@
+# Git for Windows defaults to core.autocrlf=true, which would check the bash
+# scripts out with CRLF line endings and break them inside WSL. Pin LF for
+# everything, and CRLF only for the PowerShell scripts.
+* text=auto eol=lf
+*.ps1 text eol=crlf
+*.psd1 text eol=crlf
+
+# Binary assets.
+*.png binary
+*.jpg binary
+*.jpeg binary

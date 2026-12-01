@@ -1,0 +1,35 @@
+# Windows packages installed with `winget` by install.ps1's apps step.
+# One package ID per line. Blank lines and # comments are ignored.
+# Find IDs with `winget search <name>`.
+#
+# Editors, Claude Desktop, Android tools and fonts have steps of their own.
+# Development tools live inside WSL and come from install.sh.
+
+## Shell and CLI, for PowerShell (windows/profile.ps1 uses these)
+eza-community.eza
+sharkdp.bat
+ajeetdsouza.zoxide
+BurntSushi.ripgrep.MSVC
+sharkdp.fd
+jqlang.jq
+GitHub.cli
+Microsoft.WindowsTerminal
+
+## Communication and remote access
+SlackTechnologies.Slack
+Zoom.Zoom
+AnyDesk.AnyDesk
+
+## Was Flathub on Linux
+Bitwarden.Bitwarden
+OBSProject.OBSStudio
+GIMP.GIMP.3
+KDE.Krita
+VideoLAN.VLC
+
+## Was the COSMIC applets: Color Picker replaces the eyedropper applet.
+## Clipboard history is built in (Win+V).
+Microsoft.PowerToys
+
+## Google Drive, replacing the rclone mount (setup-gdrive.sh) on Linux
+Google.GoogleDrive

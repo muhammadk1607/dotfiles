@@ -26,6 +26,15 @@ apps=(
 	"rclone rclone/rclone rclone-{tag}-linux-amd64.deb"
 )
 
+# Inside WSL, RustDesk is a Windows app and Google Drive comes from Google's
+# own Windows app, so only the CLI tools are installed.
+if is_wsl; then
+	apps=(
+		"fastfetch fastfetch-cli/fastfetch fastfetch-linux-amd64.deb"
+		"onefetch o2sh/onefetch onefetch_amd64.deb"
+	)
+fi
+
 step "GitHub release .debs"
 
 rclone_before="$(deb_version rclone)"

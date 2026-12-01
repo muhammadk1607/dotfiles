@@ -1,0 +1,8 @@
+# Copied to %USERPROFILE%\.wslconfig by install.ps1's wsl step.
+# https://learn.microsoft.com/windows/wsl/wsl-config#wslconfig
+
+[wsl2]
+# WSL shares Windows' network addresses instead of sitting behind NAT: devices
+# on the LAN (a phone running Expo) reach dev servers inside WSL, and WSL
+# reaches services on Windows (the adb server) at localhost.
+networkingMode=mirrored
