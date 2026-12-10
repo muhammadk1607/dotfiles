@@ -168,6 +168,7 @@ update() {
 	echo "› apps outside apt"
 	"$DOTFILES/scripts/install-github-debs.sh" --update # RustDesk, fastfetch, onefetch, rclone
 	"$DOTFILES/scripts/install-zoom.sh" --update
+	"$DOTFILES/scripts/install-portable-apps.sh" --update # Spotifast, ZapFast
 
 	if command -v mise >/dev/null; then
 		echo "› mise"

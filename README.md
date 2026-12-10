@@ -79,7 +79,7 @@ After adding a key or editing `~/.ssh/config`, run `ssh-backup` (see
 `update` (a function in `.bashrc`) upgrades everything in place: apt, flatpak,
 mise runtimes and CLIs, global npm and pnpm packages, deno, bun, pipx and gh
 extensions. It also updates what apt can't see: the GitHub release `.deb`s
-(RustDesk, fastfetch, onefetch, rclone), Zoom, Iosevka, the Antigravity skills,
+(RustDesk, fastfetch, onefetch, rclone), Spotifast, ZapFast, Zoom, Iosevka, the Antigravity skills,
 the Android SDK, Watchman, scrcpy and Portainer.
 
 The scripts behind those take `--update`, which only refreshes what is already
