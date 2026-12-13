@@ -31,8 +31,8 @@ while read -r app remote; do
 		warn "Could not install $app from $remote — it may have been renamed or removed"
 done < <(read_list "$DOTFILES_ROOT/lists/flatpak-apps.txt")
 
-# Open camera RAW (.dng) files in gThumb. It reads them through LibRaw but does
-# not claim the type in its .desktop file, so nothing picks it by default.
-if flatpak info --user org.gnome.gThumb >/dev/null 2>&1; then
-	xdg-mime default org.gnome.gThumb.desktop image/x-adobe-dng
+# Open camera RAW (.dng) files in darktable. Without this they fall to whichever
+# app happens to claim the type first, and on Pop that was nothing that worked.
+if flatpak info --user org.darktable.Darktable >/dev/null 2>&1; then
+	xdg-mime default org.darktable.Darktable.desktop image/x-adobe-dng
 fi
