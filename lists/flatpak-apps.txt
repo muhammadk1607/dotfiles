@@ -19,6 +19,7 @@ io.github.nalladev.CosmicExtAppletEyedropper            cosmic
 com.bitwarden.desktop
 com.obsproject.Studio
 org.gimp.GIMP
+org.gnome.gThumb                                        # image viewer; opens camera RAW (.dng)
 org.kde.krita
 org.videolan.VLC
 org.gnome.Maps

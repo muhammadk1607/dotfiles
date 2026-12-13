@@ -30,3 +30,9 @@ while read -r app remote; do
 	flatpak install --user --noninteractive --or-update "$remote" "$app" ||
 		warn "Could not install $app from $remote — it may have been renamed or removed"
 done < <(read_list "$DOTFILES_ROOT/lists/flatpak-apps.txt")
+
+# Open camera RAW (.dng) files in gThumb. It reads them through LibRaw but does
+# not claim the type in its .desktop file, so nothing picks it by default.
+if flatpak info --user org.gnome.gThumb >/dev/null 2>&1; then
+	xdg-mime default org.gnome.gThumb.desktop image/x-adobe-dng
+fi
