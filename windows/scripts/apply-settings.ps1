@@ -146,7 +146,7 @@ Write-Step 'Taskbar'
 # byte 8 of StuckRects3: 3 hides it, 2 doesn't.
 $autohide = (Get-CosmicValue 'com.system76.CosmicPanel.Panel' 'autohide') -notmatch '^None|^Never'
 $stuck = 'HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\StuckRects3'
-$rects = (Get-ItemProperty -Path $stuck -Name Settings -ErrorAction SilentlyContinue).Settings
+$rects = Get-RegistryValue $stuck Settings
 if ($rects) {
     $want = if ($autohide) { 3 } else { 2 }
     if ($rects[8] -ne $want) {

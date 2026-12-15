@@ -196,6 +196,32 @@ function Test-WslDistro {
 }
 
 # Write a registry value, creating the key if needed.
+# One registry value, or nothing when the key or the value is missing. Reading
+# .Name off a missing value is an error under strict mode, so go through this.
+function Get-RegistryValue([string]$Path, [string]$Name) {
+    $item = Get-ItemProperty -Path $Path -Name $Name -ErrorAction SilentlyContinue
+    if ($item) { $item.$Name }
+}
+
+# Windows optional features (WSL, the hypervisor). The DISM cmdlets fail with
+# "Class not registered" under PowerShell 7 on some Windows builds, so read the
+# state through CIM and turn features on with dism.exe, which work everywhere.
+function Test-WindowsFeature([string]$Name) {
+    $feature = Get-CimInstance -ClassName Win32_OptionalFeature -Filter "Name='$Name'"
+    [bool]($feature -and $feature.InstallState -eq 1)
+}
+
+# Turns a feature on, with the features it depends on. Returns $true when
+# Windows must restart to finish.
+function Enable-WindowsFeature([string]$Name) {
+    dism.exe /Online /Enable-Feature "/FeatureName:$Name" /All /NoRestart /Quiet
+    switch ($LASTEXITCODE) {
+        0 { return $false }
+        3010 { return $true }
+        default { throw "dism.exe could not turn on $Name (exit code $LASTEXITCODE)" }
+    }
+}
+
 function Set-RegistryValue {
     param(
         [Parameter(Mandatory)][string]$Path,

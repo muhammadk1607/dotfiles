@@ -35,13 +35,11 @@ if (-not $Update) {
 
     # The emulator uses the Windows Hypervisor Platform. The wsl step turns it
     # on too, so usually this is already done.
-    $feature = Get-WindowsOptionalFeature -Online -FeatureName HypervisorPlatform
-    if ($feature.State -eq 'Enabled') {
+    if (Test-WindowsFeature 'HypervisorPlatform') {
         Write-Skip 'HypervisorPlatform'
     } else {
         Write-Info 'Turning on HypervisorPlatform'
-        $result = Enable-WindowsOptionalFeature -Online -FeatureName HypervisorPlatform -All -NoRestart
-        if ($result.RestartNeeded) { $restartNeeded = $true }
+        if (Enable-WindowsFeature 'HypervisorPlatform') { $restartNeeded = $true }
     }
 
     Write-Step 'Java and scrcpy'

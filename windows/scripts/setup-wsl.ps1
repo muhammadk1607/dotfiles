@@ -11,14 +11,12 @@ Write-Step 'Windows features for WSL'
 # The hypervisor platform isn't needed by WSL; it is what the Android emulator
 # uses. Turning it on here means one restart covers both.
 foreach ($feature in 'Microsoft-Windows-Subsystem-Linux', 'VirtualMachinePlatform', 'HypervisorPlatform') {
-    $state = Get-WindowsOptionalFeature -Online -FeatureName $feature
-    if ($state.State -eq 'Enabled') {
+    if (Test-WindowsFeature $feature) {
         Write-Skip $feature
         continue
     }
     Write-Info "Turning on $feature"
-    $result = Enable-WindowsOptionalFeature -Online -FeatureName $feature -All -NoRestart
-    if ($result.RestartNeeded) { $restartNeeded = $true }
+    if (Enable-WindowsFeature $feature) { $restartNeeded = $true }
 }
 
 Write-Step 'WSL settings (.wslconfig)'

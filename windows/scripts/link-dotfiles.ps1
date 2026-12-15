@@ -8,7 +8,7 @@ Write-Step 'Turning on Developer Mode'
 # Developer Mode lets a normal (unelevated) user create symlinks, so the links
 # below keep working when tools recreate them later without admin rights.
 $unlock = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\AppModelUnlock'
-if ((Get-ItemProperty -Path $unlock -Name AllowDevelopmentWithoutDevLicense -ErrorAction SilentlyContinue).AllowDevelopmentWithoutDevLicense -eq 1) {
+if ((Get-RegistryValue $unlock AllowDevelopmentWithoutDevLicense) -eq 1) {
     Write-Skip 'Developer Mode'
 } else {
     Set-RegistryValue -Path $unlock -Name AllowDevelopmentWithoutDevLicense -Value 1
