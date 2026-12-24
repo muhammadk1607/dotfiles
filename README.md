@@ -33,7 +33,7 @@ Every step is idempotent, so re-run `./install.sh` any time to pick up changes.
 | `docker`      | Docker CE with the buildx and compose plugins                                  |
 | `portainer`   | Portainer, a web UI for Docker, at https://localhost:9443                      |
 | `vscode`      | VS Code and every extension in `lists/vscode-extensions.txt`                   |
-| `claude`      | Claude Code CLI, Claude Desktop, the mattpocock-skills plugin, and my muhammad-skills plugin (both accounts) |
+| `claude`      | Claude Code CLI, Claude Desktop, and the mattpocock-skills, modern-web-guidance and muhammad-skills plugins (both accounts) |
 | `whatsapp`    | WhatsApp MCP server for both Claude Code accounts (see [WhatsApp MCP](#whatsapp-mcp)) |
 | `antigravity` | Antigravity IDE, with mattpocock's skills mirrored in as Antigravity skills    |
 | `flatpak`     | COSMIC applets and GUI apps, from Flathub and Pop's `cosmic` remote            |
@@ -190,7 +190,7 @@ the desktop steps (`--list` marks them).
 | `ssh`         | Copies `~/.ssh` from WSL, where it is restored from Bitwarden                  |
 | `apps`        | Everything in `lists/winget-packages.txt`, plus RustDesk, Spotifast and ZapFast from GitHub |
 | `vscode`      | VS Code and every extension in `lists/vscode-extensions.txt`                   |
-| `claude`      | Claude Desktop. Claude Code, both plugins, both accounts and WhatsApp MCP are in WSL |
+| `claude`      | Claude Desktop. Claude Code, its plugins, both accounts and WhatsApp MCP are in WSL |
 | `antigravity` | The Antigravity IDE. The `agy` CLI and its skills are in WSL                   |
 | `android`     | Android SDK, emulator and NDK, scrcpy, Java, and the Windows Hypervisor Platform |
 | `fonts`       | Iosevka Slab and Term Slab, for your user                                      |
