@@ -30,52 +30,56 @@ else
 	apt_install claude-desktop
 fi
 
-step "Installing the mattpocock-skills plugin"
-
-# It ships in Claude Code's own built-in "claude-plugins-official" marketplace,
-# so there is no marketplace to add first.
-if ! have claude; then
-	warn "claude is not on PATH; skipping the mattpocock-skills plugin"
-elif claude plugin list --json 2>/dev/null | grep -q '"mattpocock-skills'; then
-	skip "mattpocock-skills plugin"
-else
-	claude plugin install mattpocock-skills@claude-plugins-official --yes ||
-		warn "Could not install the mattpocock-skills plugin"
-fi
-
-step "Installing my own skills plugin (muhammad-skills)"
-
-# From my private muhammadk1607/skills repo, cloned over SSH (the ssh step
-# registers the key with GitHub). Installed for both Claude Code accounts:
-# the default one and `claude-work` (see .bashrc).
-SKILLS_MARKETPLACE_URL="git@github.com:muhammadk1607/skills.git"
+# Plugins go to both Claude Code accounts: the default one and `claude-work`
+# (see .bashrc).
 CLAUDE_CONFIG_DIRS=("" "$HOME/.claude-work")
 
+# From Claude Code's own "claude-plugins-official" marketplace, which it adds
+# by itself on first use.
+OFFICIAL_PLUGINS=(mattpocock-skills modern-web-guidance)
+
+# My private muhammadk1607/skills repo, cloned over SSH (the ssh step
+# registers the key with GitHub).
+SKILLS_MARKETPLACE_URL="git@github.com:muhammadk1607/skills.git"
+
+# Runs claude for the account whose config dir is $config_dir (empty: default).
+cl() {
+	if [ -n "$config_dir" ]; then
+		CLAUDE_CONFIG_DIR="$config_dir" claude "$@"
+	else
+		claude "$@"
+	fi
+}
+
+# install_plugin <plugin> <marketplace>
+install_plugin() {
+	if cl plugin list --json 2>/dev/null | grep -q "\"$1@$2\""; then
+		skip "$1 plugin ($account)"
+	else
+		cl plugin install "$1@$2" --yes ||
+			warn "Could not install the $1 plugin for $account"
+	fi
+}
+
+step "Installing Claude Code plugins"
+
 if ! have claude; then
-	warn "claude is not on PATH; skipping the muhammad-skills plugin"
+	warn "claude is not on PATH; skipping the plugins"
 else
 	for config_dir in "${CLAUDE_CONFIG_DIRS[@]}"; do
 		account="${config_dir:+claude-work}"
 		account="${account:-claude}"
-		if [ -n "$config_dir" ]; then
-			mkdir -p "$config_dir"
-			cl() { CLAUDE_CONFIG_DIR="$config_dir" claude "$@"; }
-		else
-			cl() { claude "$@"; }
-		fi
+		[ -z "$config_dir" ] || mkdir -p "$config_dir"
 
-		if ! cl plugin marketplace list --json 2>/dev/null | grep -q '"muhammad-skills"'; then
-			if ! cl plugin marketplace add "$SKILLS_MARKETPLACE_URL"; then
-				warn "Could not add the muhammad-skills marketplace for $account"
-				continue
-			fi
-		fi
+		for plugin in "${OFFICIAL_PLUGINS[@]}"; do
+			install_plugin "$plugin" claude-plugins-official
+		done
 
-		if cl plugin list --json 2>/dev/null | grep -q '"muhammad-skills@'; then
-			skip "muhammad-skills plugin ($account)"
-		else
-			cl plugin install muhammad-skills@muhammad-skills --yes ||
-				warn "Could not install the muhammad-skills plugin for $account"
+		if ! cl plugin marketplace list --json 2>/dev/null | grep -q '"muhammad-skills"' &&
+			! cl plugin marketplace add "$SKILLS_MARKETPLACE_URL"; then
+			warn "Could not add the muhammad-skills marketplace for $account"
+			continue
 		fi
+		install_plugin muhammad-skills muhammad-skills
 	done
 fi
